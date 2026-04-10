@@ -12,12 +12,12 @@ def run_app() -> None:
 
     init_session_state()
 
-    st.title("SQL Chatbot")
-    st.caption("Ask questions in English. The app generates SQL, executes it on your DB, and returns results.")
+    st.title("Data Chatbot")
+    st.caption("Ask data questions across SQL/CSV/MongoDB, or ask general questions for regular assistant replies.")
 
-    provider, model_name, api_key = render_sidebar()
+    provider, general_model_name, data_model_name, api_key = render_sidebar()
     render_chat_history()
 
     user_question = st.chat_input("Ask a question about your data...")
     if user_question:
-        handle_user_question(user_question, provider, model_name, api_key)
+        handle_user_question(user_question, provider, general_model_name, data_model_name, api_key)

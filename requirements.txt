@@ -10,3 +10,6 @@ dotenv
 
 sqlalchemy
 pandas
+psycopg2-binary
+pymysql
+pymongo
