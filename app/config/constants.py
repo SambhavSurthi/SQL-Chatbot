@@ -19,6 +19,24 @@ DEFAULT_MODELS = {
     PROVIDER_HF: MODEL_HF_DEFAULT,
 }
 
+PROVIDER_MODEL_OPTIONS = {
+    PROVIDER_GEMINI: [
+        "gemini-2.0-flash",
+        "gemini-2.5-flash",
+        "gemini-2.5-pro",
+    ],
+    PROVIDER_GROQ: [
+        "llama-3.3-70b-versatile",
+        "llama-3.1-8b-instant",
+        "mixtral-8x7b-32768",
+    ],
+    PROVIDER_HF: [
+        "mistralai/Mistral-7B-Instruct-v0.3",
+        "meta-llama/Llama-3.1-8B-Instruct",
+        "Qwen/Qwen2.5-7B-Instruct",
+    ],
+}
+
 SOURCE_DATA_MODELS = {
     PROVIDER_GEMINI: {
         DB_MODE_URI: MODEL_GEMINI_DEFAULT,

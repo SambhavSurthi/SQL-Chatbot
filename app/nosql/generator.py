@@ -22,6 +22,9 @@ Rules:
 4. Use this collection name: {collection_name}
 5. Use these sample fields: {sample_fields}
 
+Conversation context:
+{chat_context}
+
 User question:
 {question}
 """
@@ -41,11 +44,18 @@ def _extract_json(text: str) -> str:
     return cleaned
 
 
-def generate_mongo_query(llm, question: str, collection_name: str, sample_fields: list[str]) -> tuple[dict, str]:
+def generate_mongo_query(
+    llm,
+    question: str,
+    collection_name: str,
+    sample_fields: list[str],
+    chat_context: str,
+) -> tuple[dict, str]:
     prompt = MONGO_PROMPT.format_messages(
         question=question,
         collection_name=collection_name,
         sample_fields=", ".join(sample_fields) if sample_fields else "unknown",
+        chat_context=chat_context,
     )
     response = llm.invoke(prompt)
     content = str(response.content) if hasattr(response, "content") else str(response)

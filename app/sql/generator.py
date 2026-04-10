@@ -13,6 +13,9 @@ Rules:
 6. Do not use information_schema, pg_catalog, or mysql system tables.
 7. Return SQL only. No explanation.
 
+Conversation context:
+{chat_context}
+
 Database schema:
 {schema}
 
@@ -47,7 +50,7 @@ def to_single_statement(sql: str) -> str:
     return statements[0].rstrip(";") + ";"
 
 
-def generate_sql_from_question(db, llm, question: str) -> tuple[str, str]:
+def generate_sql_from_question(db, llm, question: str, chat_context: str) -> tuple[str, str]:
     dialect = getattr(db, "dialect", "sql")
     table_names = ", ".join(db.get_usable_table_names())
     schema = db.get_table_info()
@@ -57,6 +60,7 @@ def generate_sql_from_question(db, llm, question: str) -> tuple[str, str]:
         question=question,
         dialect=dialect,
         table_names=table_names or "No tables found",
+        chat_context=chat_context,
     )
     sql_raw = llm.invoke(prompt)
 

@@ -8,12 +8,20 @@ from app.config.constants import (
     DB_MODE_SQLITE,
     DB_MODE_URI,
     DEFAULT_MODELS,
+    PROVIDER_MODEL_OPTIONS,
     PROVIDER_GEMINI,
     PROVIDER_GROQ,
     PROVIDER_HF,
     SOURCE_DATA_MODELS,
 )
-from app.core.state import reset_chat
+from app.core.state import (
+    create_new_chat,
+    delete_active_chat,
+    get_chat_label,
+    list_chat_choices,
+    reset_chat,
+    switch_active_chat,
+)
 from app.db.connection import (
     connect_mongodb,
     connect_mysql,
@@ -159,12 +167,45 @@ def render_database_connection(db_mode: str) -> None:
     handlers[db_mode]()
 
 
+def render_chat_sessions() -> None:
+    st.header("Conversations")
+    chat_ids = list_chat_choices()
+    active_chat_id = st.session_state.active_chat_id
+
+    active_index = chat_ids.index(active_chat_id) if active_chat_id in chat_ids else 0
+    selected_chat_id = st.selectbox(
+        "Resume Previous Chat",
+        options=chat_ids,
+        index=active_index,
+        format_func=get_chat_label,
+    )
+    if selected_chat_id != active_chat_id:
+        switch_active_chat(selected_chat_id)
+
+    col_left, col_right = st.columns(2)
+    with col_left:
+        if st.button("New Chat", use_container_width=True):
+            create_new_chat()
+    with col_right:
+        if st.button("Delete Chat", use_container_width=True):
+            delete_active_chat()
+
+
 def render_sidebar() -> tuple[str, str, str, str]:
     with st.sidebar:
+        render_chat_sessions()
+
         st.header("Model Settings")
         provider = st.selectbox("Provider", [PROVIDER_GEMINI, PROVIDER_GROQ, PROVIDER_HF])
 
-        general_model_name = st.text_input("General Chat Model", value=DEFAULT_MODELS[provider])
+        provider_models = PROVIDER_MODEL_OPTIONS[provider]
+        general_default = DEFAULT_MODELS[provider]
+        general_index = provider_models.index(general_default) if general_default in provider_models else 0
+        general_model_name = st.selectbox(
+            "General Chat Model",
+            options=provider_models,
+            index=general_index,
+        )
 
         st.header("Data Source")
         db_mode = st.radio(
@@ -174,7 +215,12 @@ def render_sidebar() -> tuple[str, str, str, str]:
         )
 
         data_model_default = SOURCE_DATA_MODELS[provider][db_mode]
-        data_model_name = st.text_input("Data Model (for connected source)", value=data_model_default)
+        data_index = provider_models.index(data_model_default) if data_model_default in provider_models else 0
+        data_model_name = st.selectbox(
+            "Data Model (for connected source)",
+            options=provider_models,
+            index=data_index,
+        )
         api_key = st.text_input("API key", type="password")
 
         st.header("Connection")

@@ -3,6 +3,7 @@ import streamlit as st
 
 from app.core.state import append_message
 from app.llm.factory import build_llm
+from app.services.context_service import build_chat_context
 from app.services.general_service import answer_general_question
 from app.services.intent_service import infer_intent
 from app.services.nosql_query_service import run_nl_mongo_query
@@ -38,6 +39,9 @@ def handle_user_question(
     with st.chat_message("user"):
         st.markdown(user_question)
 
+    history_messages = st.session_state.messages[:-1]
+    chat_context = build_chat_context(history_messages)
+
     if not api_key:
         respond_with_error("Please provide your API key in the sidebar first.")
         return
@@ -49,7 +53,7 @@ def handle_user_question(
 
         if intent == "general":
             general_llm = build_llm(provider=provider, model_name=general_model_name, api_key=api_key)
-            answer = answer_general_question(general_llm, user_question)
+            answer = answer_general_question(general_llm, user_question, chat_context)
             append_message(role="assistant", content=answer)
             with st.chat_message("assistant"):
                 st.markdown(answer)
@@ -61,6 +65,7 @@ def handle_user_question(
                 collection=st.session_state.mongo_collection,
                 llm=data_llm,
                 question=user_question,
+                chat_context=chat_context,
             )
             append_message(
                 role="assistant",
@@ -81,7 +86,12 @@ def handle_user_question(
             return
 
         data_llm = build_llm(provider=provider, model_name=data_model_name, api_key=api_key)
-        sql_query, summary, table_data = run_nl_query(st.session_state.db, data_llm, user_question)
+        sql_query, summary, table_data = run_nl_query(
+            st.session_state.db,
+            data_llm,
+            user_question,
+            chat_context,
+        )
         append_message(role="assistant", content=summary, sql=sql_query, table_data=table_data)
         with st.chat_message("assistant"):
             st.markdown(summary)
