@@ -1,0 +1,12 @@
+langchain
+langchain-google-genai
+langchain-groq
+langchain-huggingface
+langchain-text-splitters
+langchain-community
+langchain-classic
+streamlit
+dotenv
+
+sqlalchemy
+pandas
