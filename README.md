@@ -19,7 +19,7 @@ It supports both general assistant questions and source-aware data queries with 
 - Context-aware follow-up questions
 - SQL safety checks for read-only execution
 
-## Demo Flow
+## Demo Flow of application
 
 1. Choose your provider and models from the sidebar.
 2. Connect a database, CSV, or MongoDB collection.
