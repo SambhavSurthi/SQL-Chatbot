@@ -6,6 +6,7 @@ langchain-text-splitters
 langchain-community
 langchain-classic
 langchain_openai
+langchain-openai
 streamlit
 dotenv
 
